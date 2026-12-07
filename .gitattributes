@@ -1,0 +1,14 @@
+# Normalise line endings so Windows and Linux contributors produce identical diffs.
+* text=auto
+
+# Always LF for scripts and configs that run on Linux (CI, Docker).
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
+
+# Binary files: never touch.
+*.png    binary
+*.jpg    binary
+*.joblib binary
+*.db     binary

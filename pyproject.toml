@@ -1,0 +1,27 @@
+[project]
+name = "maintenai"
+version = "2.0.0"
+description = "Predictive-maintenance failure classifier on the AI4I 2020 benchmark - pipeline, API and dashboard."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    # Third-party deprecations we cannot fix from here.
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore::DeprecationWarning:sklearn.*",
+    "ignore:.*number of physical cores.*:UserWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# The Markdown report is built from long prose strings; wrapping them would hurt readability.
+"src/reporting.py" = ["E501"]

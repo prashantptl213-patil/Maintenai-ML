@@ -1,0 +1,148 @@
+{
+  "step": 1,
+  "title": "Data collection",
+  "why": "Validate the source before anything else: a wrong file, a missing column or a changed schema would silently corrupt every later step.",
+  "how": [
+    "Read the CSV with a BOM-tolerant UTF-8 decoder.",
+    "Assert that all 12 required columns are present.",
+    "Fingerprint the file (SHA-256) so results are traceable to the exact bytes.",
+    "Classify each column as identifier, feature, target or leakage."
+  ],
+  "source": {
+    "name": "AI4I 2020 Predictive Maintenance Dataset",
+    "publisher": "UCI Machine Learning Repository (S. Matzka, 2020)",
+    "url": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset",
+    "licence": "CC BY 4.0",
+    "nature": "Synthetic - generated to mirror real milling-machine telemetry"
+  },
+  "file": {
+    "name": "ai4i2020.csv",
+    "size_kb": 509.8,
+    "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e"
+  },
+  "rows": 10000,
+  "columns": 14,
+  "identifier_columns": [
+    "UDI",
+    "Product ID"
+  ],
+  "data_dictionary": [
+    {
+      "column": "UDI",
+      "dtype": "int64",
+      "role": "identifier",
+      "unique_values": 10000,
+      "missing": 0,
+      "description": "Row number. Carries no physical meaning - dropped."
+    },
+    {
+      "column": "Product ID",
+      "dtype": "object",
+      "role": "identifier",
+      "unique_values": 10000,
+      "missing": 0,
+      "description": "Serial number; its first letter repeats `Type` - dropped."
+    },
+    {
+      "column": "Type",
+      "dtype": "object",
+      "role": "feature",
+      "unique_values": 3,
+      "missing": 0,
+      "description": "Product quality variant: L, M or H."
+    },
+    {
+      "column": "Air temperature [K]",
+      "dtype": "float64",
+      "role": "feature",
+      "unique_values": 93,
+      "missing": 0,
+      "description": "Ambient temperature, random walk around 300 K."
+    },
+    {
+      "column": "Process temperature [K]",
+      "dtype": "float64",
+      "role": "feature",
+      "unique_values": 82,
+      "missing": 0,
+      "description": "Machine temperature, air temperature + ~10 K."
+    },
+    {
+      "column": "Rotational speed [rpm]",
+      "dtype": "int64",
+      "role": "feature",
+      "unique_values": 941,
+      "missing": 0,
+      "description": "Spindle speed derived from a 2860 W power target."
+    },
+    {
+      "column": "Torque [Nm]",
+      "dtype": "float64",
+      "role": "feature",
+      "unique_values": 577,
+      "missing": 0,
+      "description": "Normally distributed around 40 Nm."
+    },
+    {
+      "column": "Tool wear [min]",
+      "dtype": "int64",
+      "role": "feature",
+      "unique_values": 246,
+      "missing": 0,
+      "description": "Minutes of use on the current tool."
+    },
+    {
+      "column": "Machine failure",
+      "dtype": "int64",
+      "role": "target",
+      "unique_values": 2,
+      "missing": 0,
+      "description": "1 if the machine failed for any reason."
+    },
+    {
+      "column": "TWF",
+      "dtype": "int64",
+      "role": "leakage",
+      "unique_values": 2,
+      "missing": 0,
+      "description": "Tool wear failure flag - only known after the failure, never a model input."
+    },
+    {
+      "column": "HDF",
+      "dtype": "int64",
+      "role": "leakage",
+      "unique_values": 2,
+      "missing": 0,
+      "description": "Heat dissipation failure flag - only known after the failure, never a model input."
+    },
+    {
+      "column": "PWF",
+      "dtype": "int64",
+      "role": "leakage",
+      "unique_values": 2,
+      "missing": 0,
+      "description": "Power failure flag - only known after the failure, never a model input."
+    },
+    {
+      "column": "OSF",
+      "dtype": "int64",
+      "role": "leakage",
+      "unique_values": 2,
+      "missing": 0,
+      "description": "Overstrain failure flag - only known after the failure, never a model input."
+    },
+    {
+      "column": "RNF",
+      "dtype": "int64",
+      "role": "leakage",
+      "unique_values": 2,
+      "missing": 0,
+      "description": "Random failure flag - only known after the failure, never a model input."
+    }
+  ],
+  "findings": [
+    "10,000 rows x 14 columns loaded.",
+    "6 usable sensor/process features, 1 binary target and 5 failure-mode flags.",
+    "Failure-mode flags (TWF, HDF, PWF, OSF, RNF) are outcomes, not inputs - they are excluded from modelling to avoid target leakage."
+  ]
+}

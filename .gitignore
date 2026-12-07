@@ -1,0 +1,34 @@
+# --- Python -----------------------------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Data: download it, don't commit it (see docs/DATA.md) -------------------
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# --- Trained artefacts and runtime state (regenerate with python -m src.pipeline)
+artifacts/*
+!artifacts/.gitkeep
+*.db
+
+# --- Frontend build output and dependencies ----------------------------------
+frontend/node_modules/
+frontend/dist/
+
+# --- Secrets and local environment ------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Editors and OS ---------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

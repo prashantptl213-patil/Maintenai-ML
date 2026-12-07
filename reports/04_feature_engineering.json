@@ -1,0 +1,130 @@
+{
+  "step": 4,
+  "title": "Feature engineering",
+  "why": "EDA showed risk depends on sensor *combinations* and is non-linear. Encoding the underlying physics as features hands that knowledge to every model and keeps the explanations meaningful to a maintenance engineer.",
+  "how": [
+    "Derive temperature gap, mechanical power and strain from the raw sensors.",
+    "One-hot encode product type (no false ordering between L, M and H).",
+    "Standardise numeric columns - required by Logistic Regression and SVM, harmless for trees. Scalers are fitted on the training split only.",
+    "Score every feature with mutual information against the target."
+  ],
+  "engineered": [
+    {
+      "feature": "temp_gap_k",
+      "label": "Temperature gap (K)",
+      "formula": "process_temp_k - air_temp_k",
+      "mechanism": "Heat dissipation failure (HDF)",
+      "why": "A small gap between machine and ambient temperature means heat cannot escape."
+    },
+    {
+      "feature": "power_w",
+      "label": "Mechanical power (W)",
+      "formula": "torque_nm x rotational_speed_rpm x 2pi / 60",
+      "mechanism": "Power failure (PWF)",
+      "why": "Mechanical power outside a safe band overloads or under-drives the spindle."
+    },
+    {
+      "feature": "strain_nm_min",
+      "label": "Strain - torque x wear (Nm.min)",
+      "formula": "torque_nm x tool_wear_min",
+      "mechanism": "Overstrain failure (OSF)",
+      "why": "A worn tool under high torque is the classic overstrain condition."
+    }
+  ],
+  "feature_scores": [
+    {
+      "feature": "torque_nm",
+      "label": "Torque (Nm)",
+      "kind": "raw",
+      "mutual_information": 0.046496646517445006,
+      "abs_correlation": 0.19132077505949313
+    },
+    {
+      "feature": "power_w",
+      "label": "Mechanical power (W)",
+      "kind": "engineered",
+      "mutual_information": 0.04438646242325173,
+      "abs_correlation": 0.17603907812460803
+    },
+    {
+      "feature": "rotational_speed_rpm",
+      "label": "Rotational speed (rpm)",
+      "kind": "raw",
+      "mutual_information": 0.03479998416848762,
+      "abs_correlation": 0.04418755973437537
+    },
+    {
+      "feature": "strain_nm_min",
+      "label": "Strain - torque x wear (Nm.min)",
+      "kind": "engineered",
+      "mutual_information": 0.03420521860507875,
+      "abs_correlation": 0.19042683341297023
+    },
+    {
+      "feature": "tool_wear_min",
+      "label": "Tool wear (min)",
+      "kind": "raw",
+      "mutual_information": 0.013183662914625138,
+      "abs_correlation": 0.10544821891959524
+    },
+    {
+      "feature": "temp_gap_k",
+      "label": "Temperature gap (K)",
+      "kind": "engineered",
+      "mutual_information": 0.011234659690994242,
+      "abs_correlation": 0.11167631166572757
+    },
+    {
+      "feature": "air_temp_k",
+      "label": "Air temperature (K)",
+      "kind": "raw",
+      "mutual_information": 0.007098772020936339,
+      "abs_correlation": 0.08255568978323967
+    },
+    {
+      "feature": "process_temp_k",
+      "label": "Process temperature (K)",
+      "kind": "raw",
+      "mutual_information": 0.0033636959416176726,
+      "abs_correlation": 0.0359459733297768
+    }
+  ],
+  "final_feature_set": [
+    "type",
+    "air_temp_k",
+    "process_temp_k",
+    "rotational_speed_rpm",
+    "torque_nm",
+    "tool_wear_min",
+    "temp_gap_k",
+    "power_w",
+    "strain_nm_min"
+  ],
+  "excluded": {
+    "UDI, Product ID": "identifiers",
+    "TWF, HDF, PWF, OSF, RNF": "target leakage - known only after failure"
+  },
+  "findings": [
+    "Most informative feature: Torque (Nm) (MI 0.0465, raw).",
+    "1 of the top 3 features by mutual information is engineered.",
+    "Note the gap between mutual information and linear correlation for power: its relationship with failure is two-sided (too low AND too high), which a correlation coefficient cannot see.",
+    "The ablation study in step 5 measures the actual model gain from these features."
+  ],
+  "split": {
+    "train": {
+      "rows": 6000,
+      "failures": 203,
+      "failure_rate": 0.03383333333333333
+    },
+    "validation": {
+      "rows": 2000,
+      "failures": 68,
+      "failure_rate": 0.034
+    },
+    "test": {
+      "rows": 2000,
+      "failures": 68,
+      "failure_rate": 0.034
+    }
+  }
+}

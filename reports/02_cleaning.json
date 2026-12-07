@@ -1,0 +1,114 @@
+{
+  "step": 2,
+  "title": "Cleaning & data quality",
+  "why": "A model is only as trustworthy as its inputs. Every cleaning decision is logged so the transformation from raw file to training table is fully auditable.",
+  "how": [
+    "Drop identifier columns (UDI, Product ID)",
+    "Coerce numeric columns",
+    "Drop rows without a target label",
+    "Median-impute missing sensor values",
+    "Remove physically impossible rows",
+    "Remove exact duplicate records",
+    "Flag IQR outliers (kept)",
+    "Audit label consistency (kept as recorded)"
+  ],
+  "rows_in": 10000,
+  "rows_out": 10000,
+  "rows_removed": 0,
+  "actions": [
+    {
+      "action": "Drop identifier columns (UDI, Product ID)",
+      "rows_affected": 0,
+      "decision": "Row numbers and serials have no causal link to failure; keeping them lets a model memorise rows instead of learning physics."
+    },
+    {
+      "action": "Coerce numeric columns",
+      "rows_affected": 0,
+      "decision": "Text that cannot be parsed as a number becomes missing and is handled below."
+    },
+    {
+      "action": "Drop rows without a target label",
+      "rows_affected": 0,
+      "decision": "A row with no outcome cannot teach a supervised model anything."
+    },
+    {
+      "action": "Median-impute missing sensor values",
+      "rows_affected": 0,
+      "decision": "Median is robust to the skewed tails of rpm and torque. (AI4I has no gaps - this guards against future files.)"
+    },
+    {
+      "action": "Remove physically impossible rows",
+      "rows_affected": 0,
+      "decision": "Unknown product types, Kelvin <= 0, negative speed/torque/wear or a non-binary label indicate a sensor or logging fault."
+    },
+    {
+      "action": "Remove exact duplicate records",
+      "rows_affected": 0,
+      "decision": "Duplicates over-weight some readings and can leak between train and test."
+    },
+    {
+      "action": "Flag IQR outliers (kept)",
+      "rows_affected": 487,
+      "decision": "Extreme torque and speed are the failure signal itself; removing them would delete the very cases the model must catch. See the outlier table."
+    },
+    {
+      "action": "Audit label consistency (kept as recorded)",
+      "rows_affected": 27,
+      "decision": "The official `Machine failure` label is used unchanged. Mismatches are documented label noise in AI4I (mostly random failures) and are too few to justify relabelling."
+    }
+  ],
+  "outliers": [
+    {
+      "feature": "air_temp_k",
+      "outliers": 0,
+      "share": 0.0,
+      "failure_rate_in_outliers": 0.0,
+      "failure_rate_overall": 0.0339
+    },
+    {
+      "feature": "process_temp_k",
+      "outliers": 0,
+      "share": 0.0,
+      "failure_rate_in_outliers": 0.0,
+      "failure_rate_overall": 0.0339
+    },
+    {
+      "feature": "rotational_speed_rpm",
+      "outliers": 418,
+      "share": 0.0418,
+      "failure_rate_in_outliers": 0.08373205741626795,
+      "failure_rate_overall": 0.0339
+    },
+    {
+      "feature": "torque_nm",
+      "outliers": 69,
+      "share": 0.0069,
+      "failure_rate_in_outliers": 0.8985507246376812,
+      "failure_rate_overall": 0.0339
+    },
+    {
+      "feature": "tool_wear_min",
+      "outliers": 0,
+      "share": 0.0,
+      "failure_rate_in_outliers": 0.0,
+      "failure_rate_overall": 0.0339
+    }
+  ],
+  "label_audit": {
+    "failure_without_mode": 9,
+    "mode_without_failure": 18,
+    "mode_counts": {
+      "twf": 46,
+      "hdf": 115,
+      "pwf": 95,
+      "osf": 98,
+      "rnf": 19
+    }
+  },
+  "findings": [
+    "0 of 10,000 rows removed - the dataset arrives clean (no gaps, no duplicates).",
+    "Torque outliers fail at 90% versus 3.4% overall - outliers are signal, so they are kept.",
+    "Speed outliers (418 rows) fail at 8%.",
+    "Label noise: 9 failures have no mode flag and 18 mode flags have no failure - documented, not altered."
+  ]
+}
